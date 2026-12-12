@@ -1,0 +1,17 @@
+# Core architecture, shared contracts, UI kit, and XAI engine require Tech Lead approval
+* @AgastyaShenoy
+
+# Feature slices (still require Tech Lead PR approval on main, but clearly owned)
+/backend/app/routers/assessment.py @AgastyaShenoy
+/frontend/src/app/assess/ @AgastyaShenoy
+/frontend/src/app/profile/ @AgastyaShenoy
+/frontend/src/components/assess/ @AgastyaShenoy
+
+/backend/app/routers/options.py @AgastyaShenoy
+/frontend/src/app/explore/ @AgastyaShenoy
+/frontend/src/app/compare/ @AgastyaShenoy
+/frontend/src/components/explore/ @AgastyaShenoy
+
+/backend/app/routers/roadmap.py @AgastyaShenoy
+/frontend/src/app/roadmap/ @AgastyaShenoy
+/frontend/src/components/roadmap/ @AgastyaShenoy
