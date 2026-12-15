@@ -4,29 +4,34 @@
 
 @layer base {
   html {
-    background-color: #f5f4ec;
+    background-color: #f4f4f2;
     color: #16181d;
     -webkit-tap-highlight-color: transparent;
   }
 
   html.dark {
-    background-color: #0c0d0e;
+    background-color: #0b0c0d;
     color: #f4f4f5;
     color-scheme: dark;
   }
 
   body {
-    background-color: #f5f4ec;
+    background-color: #f4f4f2;
     color: #16181d;
+    background-image: radial-gradient(
+      rgba(12, 13, 14, 0.085) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
   }
 
   html.dark body {
-    background-color: #0c0d0e;
+    background-color: #0b0c0d;
     color: #f4f4f5;
     background-image: radial-gradient(
-      rgba(255, 255, 255, 0.04) 1px,
+      rgba(255, 255, 255, 0.05) 1px,
       transparent 1px
     );
     background-size: 24px 24px;
@@ -37,48 +42,166 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ensure all teammate pages (/explore, /assess, /compare, /roadmap, /profile)
-   maintain crisp high-contrast dark mode without unreadable dark-on-dark text */
-html.dark .bg-white {
+/* React Flow v13 CSS color-scheme binding */
+html:not(.dark) .react-flow {
+  color-scheme: light;
+}
+html.dark .react-flow {
+  color-scheme: dark;
+  --xy-background-color-default: #0f1012;
+}
+
+/* ============================================================================
+   Specificity-safe (:where(html.dark) => 0,1,0) dark-mode overrides
+   Fixes bare light-only utility classes on teammate pages (/explore, /assess,
+   /compare, /roadmap, /profile) while letting explicit dark:* utilities win.
+   ============================================================================ */
+
+/* Neutral surfaces */
+:where(html.dark) .bg-white {
   background-color: #131416;
 }
-html.dark .bg-slate-50 {
+:where(html.dark) .bg-white\/80 {
+  background-color: rgba(19, 20, 22, 0.85);
+}
+:where(html.dark) .bg-slate-50,
+:where(html.dark) .bg-slate-50\/50,
+:where(html.dark) .bg-slate-50\/70 {
   background-color: #18191c;
 }
-html.dark .bg-slate-100 {
-  background-color: #202226;
+:where(html.dark) .bg-slate-100 {
+  background-color: #1e2024;
 }
-html.dark .border-slate-200,
-html.dark .border-slate-300 {
+:where(html.dark) .bg-slate-200,
+:where(html.dark) .bg-slate-200\/70 {
+  background-color: #27292e;
+}
+
+/* Pastel / tinted surfaces */
+:where(html.dark) .bg-amber-50,
+:where(html.dark) .bg-amber-50\/40,
+:where(html.dark) .bg-amber-50\/70,
+:where(html.dark) .bg-amber-50\/80 {
+  background-color: rgba(245, 158, 11, 0.12);
+}
+:where(html.dark) .bg-amber-200 {
+  background-color: rgba(245, 158, 11, 0.22);
+}
+:where(html.dark) .bg-emerald-50,
+:where(html.dark) .bg-emerald-50\/50,
+:where(html.dark) .bg-emerald-50\/70,
+:where(html.dark) .bg-teal-50,
+:where(html.dark) .bg-teal-50\/70 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+:where(html.dark) .bg-indigo-50\/40,
+:where(html.dark) .bg-brand-50,
+:where(html.dark) .bg-brand-50\/70 {
+  background-color: rgba(224, 90, 36, 0.14);
+}
+:where(html.dark) .bg-brand-100 {
+  background-color: rgba(224, 90, 36, 0.2);
+}
+
+/* Borders */
+:where(html.dark) .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+:where(html.dark) .border-slate-200 {
   border-color: rgba(255, 255, 255, 0.12);
 }
-html.dark .border-slate-100 {
-  border-color: rgba(255, 255, 255, 0.07);
+:where(html.dark) .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.16);
 }
-html.dark .text-slate-900 {
+:where(html.dark) .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+:where(html.dark) .border-emerald-200,
+:where(html.dark) .border-teal-200 {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+:where(html.dark) .border-indigo-100,
+:where(html.dark) .border-indigo-200,
+:where(html.dark) .border-brand-200 {
+  border-color: rgba(224, 90, 36, 0.32);
+}
+
+/* Text colors */
+:where(html.dark) .text-slate-900 {
   color: #f4f4f5;
 }
-html.dark .text-slate-800 {
+:where(html.dark) .text-slate-800 {
   color: #e4e4e7;
 }
-html.dark .text-slate-700 {
+:where(html.dark) .text-slate-700 {
   color: #d4d4d8;
 }
-html.dark .text-slate-600 {
+:where(html.dark) .text-slate-600 {
   color: #a1a1aa;
 }
-html.dark .text-slate-500 {
+:where(html.dark) .text-slate-500 {
   color: #8c8c96;
 }
-html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-html.dark select,
-html.dark textarea {
+:where(html.dark) .text-slate-400 {
+  color: #71717a;
+}
+:where(html.dark) .text-amber-950,
+:where(html.dark) .text-amber-900,
+:where(html.dark) .text-amber-900\/90 {
+  color: #fde68a;
+}
+:where(html.dark) .text-amber-800,
+:where(html.dark) .text-amber-700 {
+  color: #fcd34d;
+}
+:where(html.dark) .text-emerald-950,
+:where(html.dark) .text-emerald-900 {
+  color: #a7f3d0;
+}
+:where(html.dark) .text-emerald-800,
+:where(html.dark) .text-emerald-700,
+:where(html.dark) .text-teal-800 {
+  color: #6ee7b7;
+}
+:where(html.dark) .text-indigo-800,
+:where(html.dark) .text-indigo-700,
+:where(html.dark) .text-indigo-600,
+:where(html.dark) .text-brand-700,
+:where(html.dark) .text-brand-800,
+:where(html.dark) .text-brand-900 {
+  color: #fdba74;
+}
+
+/* Interactive hover / focus states */
+:where(html.dark) .hover\:bg-white:hover,
+:where(html.dark) .hover\:bg-white\/80:hover,
+:where(html.dark) .hover\:bg-slate-50:hover,
+:where(html.dark) .hover\:bg-slate-200\/70:hover,
+:where(html.dark) .focus\:bg-white:focus {
+  background-color: #222428;
+}
+:where(html.dark) .hover\:bg-emerald-50:hover {
+  background-color: rgba(16, 185, 129, 0.2);
+}
+:where(html.dark) .hover\:text-slate-900:hover,
+:where(html.dark) .hover\:text-slate-800:hover,
+:where(html.dark) .hover\:text-slate-700:hover {
+  color: #ffffff;
+}
+:where(html.dark) .hover\:text-emerald-950:hover {
+  color: #a7f3d0;
+}
+
+/* Form controls across all pages */
+:where(html.dark) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+:where(html.dark) select,
+:where(html.dark) textarea {
   background-color: #18191c;
   color: #f4f4f5;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.16);
 }
-html.dark input::placeholder,
-html.dark textarea::placeholder {
+:where(html.dark) input::placeholder,
+:where(html.dark) textarea::placeholder {
   color: #71717a;
 }
 
@@ -88,7 +211,7 @@ input[type="range"].cp-slider {
   appearance: none;
   height: 5px;
   border-radius: 4px;
-  background: #dfdcd0;
+  background: #d8d6ce;
   outline: none;
 }
 
@@ -111,7 +234,7 @@ input[type="range"].cp-slider::-webkit-slider-thumb {
 
 html.dark input[type="range"].cp-slider::-webkit-slider-thumb {
   background: #e05a24;
-  border-color: #0c0d0e;
+  border-color: #0b0c0d;
 }
 
 @media (hover: hover) {

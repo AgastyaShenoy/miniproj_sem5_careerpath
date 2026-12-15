@@ -56,7 +56,7 @@ function Details({
   return (
     <div className="flex flex-col gap-4">
       {remediation && (
-        <Card className="flex flex-col gap-3 !border-2 !border-rose-400 !bg-amber-50 p-5 !text-slate-900">
+        <Card className="flex flex-col gap-3 border-2 border-rose-400 bg-amber-50 p-5 text-slate-900 dark:border-rose-500/60 dark:bg-amber-950/40 dark:text-amber-100">
           <h3 className="text-lg font-semibold">{remediation.title}</h3>
           <div className="flex flex-wrap gap-2">
             <Badge tone="amber">{remediation.type}</Badge>

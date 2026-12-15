@@ -32,21 +32,21 @@ const config: Config = {
         },
         surface: {
           DEFAULT: "#ffffff",
-          canvas: "#f5f4ec",
-          muted: "#eceae0",
-          border: "#dfdcd0",
-          darkCanvas: "#0c0d0e",
+          canvas: "#f4f4f2",
+          muted: "#eaeae6",
+          border: "rgba(12, 13, 14, 0.12)",
+          darkCanvas: "#0b0c0d",
           darkCard: "#131416",
           darkMuted: "#1a1b1e",
           darkBorder: "rgba(255, 255, 255, 0.11)",
         },
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.07)",
+        card: "0 1px 2px 0 rgb(12 13 14 / 0.04), 0 0 0 1px rgb(12 13 14 / 0.08)",
         "card-hover":
-          "0 12px 32px -8px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.12)",
+          "0 12px 32px -8px rgb(12 13 14 / 0.12), 0 0 0 1px rgb(12 13 14 / 0.14)",
         "card-dark":
-          "0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -12px rgba(0, 0, 0, 0.6)",
+          "0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -12px rgba(0, 0, 0, 0.65)",
       },
     },
   },

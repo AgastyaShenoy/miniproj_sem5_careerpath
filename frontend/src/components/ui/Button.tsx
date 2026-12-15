@@ -17,11 +17,11 @@ export function Button({
     primary:
       "bg-brand-600 text-white shadow-sm hover:bg-brand-500 active:scale-[0.98] disabled:opacity-50",
     secondary:
-      "border border-black/15 bg-white text-slate-900 hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
+      "border border-black/20 bg-white text-[#16181d] hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
     outline:
-      "border border-black/15 bg-white text-slate-900 hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
+      "border border-black/20 bg-white text-[#16181d] hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
     ghost:
-      "text-slate-600 hover:bg-black/5 hover:text-slate-900 active:scale-[0.98] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100",
+      "text-slate-700 hover:bg-black/5 hover:text-[#16181d] active:scale-[0.98] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100",
   }[variant];
 
   const sizeStyles = {

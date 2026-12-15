@@ -15,6 +15,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { useTheme } from "@/components/ui/ThemeProvider";
 import type { DagNode, RoadmapEdge } from "./types";
 
 interface Props {
@@ -63,7 +64,7 @@ function MilestoneCard({ data }: NodeProps<MilestoneNode>) {
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Card
         className={`flex h-[150px] flex-col justify-between gap-2 overflow-hidden p-3 ${
-          isSelected ? "ring-2 ring-indigo-600" : ""
+          isSelected ? "ring-2 ring-brand-600" : ""
         }`}
       >
         <p className="line-clamp-2 text-sm font-semibold leading-snug" title={milestone.title}>
@@ -140,6 +141,7 @@ function layout(nodes: DagNode[], edges: RoadmapEdge[]) {
 }
 
 export function RoadmapDagCanvas({ nodes, edges, selectedNodeId, onSelectNode }: Props) {
+  const { theme } = useTheme();
   const positions = useMemo(() => layout(nodes, edges), [nodes, edges]);
 
   const flowNodes: MilestoneNode[] = nodes.map((n) => ({
@@ -158,7 +160,7 @@ export function RoadmapDagCanvas({ nodes, edges, selectedNodeId, onSelectNode }:
   }));
 
   return (
-    <div className="h-[600px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+    <div className="h-[600px] w-full overflow-hidden rounded-lg border border-black/15 dark:border-white/15">
       <ReactFlow
         key={nodes.map((n) => n.id).join("|")} // refit when the role changes
         nodes={flowNodes}
@@ -171,7 +173,13 @@ export function RoadmapDagCanvas({ nodes, edges, selectedNodeId, onSelectNode }:
         fitView
         minZoom={0.2}
       >
-        <Background />
+        <Background
+          color={
+            theme === "dark"
+              ? "rgba(255, 255, 255, 0.12)"
+              : "rgba(12, 13, 14, 0.14)"
+          }
+        />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>
