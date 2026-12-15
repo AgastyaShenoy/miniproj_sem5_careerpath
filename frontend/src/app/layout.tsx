@@ -4,6 +4,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/ui/Navbar";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { ThemeProvider } from "@/components/ui/ThemeProvider";
 
 const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -25,12 +26,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
-      <body className="min-h-screen bg-surface-canvas font-sans text-[#16181d] antialiased">
-        <MotionProvider>
-          <Navbar />
-          <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
-        </MotionProvider>
+    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+      <body className="min-h-screen bg-surface-canvas font-sans text-[#16181d] antialiased dark:bg-surface-darkCanvas dark:text-[#f5f4ec]">
+        <ThemeProvider>
+          <MotionProvider>
+            <Navbar />
+            <main className="mx-auto max-w-[1360px] px-5 py-10 sm:px-8 lg:px-12">
+              {children}
+            </main>
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

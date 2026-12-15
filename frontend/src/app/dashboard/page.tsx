@@ -37,9 +37,9 @@ const STAGES: { id: EducationStage; label: string }[] = [
 ];
 
 const QUICK_QUESTIONS = [
-  "Am I choosing this for marks or real interest?",
-  "What if my math confidence is low right now?",
-  "What backup paths exist if I pivot later?",
+  "Am I picking this for marks or real interest?",
+  "What if I feel weak at math right now?",
+  "What backup paths exist if I change my mind?",
 ];
 
 export default function DashboardPage() {
@@ -51,7 +51,6 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
-  // Guided Reflection Advisor state
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [question, setQuestion] = useState("");
   const [advisorReply, setAdvisorReply] = useState<AdvisorReflectionResponse | null>(null);
@@ -78,7 +77,7 @@ export default function DashboardPage() {
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load recommendations");
+      setError(err instanceof Error ? err.message : "Could not load recommendations.");
     } finally {
       setLoading(false);
       setRecomputing(false);
@@ -110,7 +109,7 @@ export default function DashboardPage() {
       });
       setAdvisorReply(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Advisor request failed");
+      setError(err instanceof Error ? err.message : "Advisor could not respond right now.");
     } finally {
       setReflecting(false);
     }
@@ -120,25 +119,25 @@ export default function DashboardPage() {
     weights.interest_weight + weights.efficacy_weight + weights.values_weight || 1;
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Page Header & Animated Stage Segmented Control */}
+    <div className="space-y-8 pb-12">
+      {/* Header & Stage Selector */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-            Interactive XAI Engine
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-orange-400">
+            Transparent Recommendations
           </span>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-[#16181d]">
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-[#16181d] dark:text-[#f5f4ec]">
             Career &amp; Stream Advisor
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Drag the SCCT sliders to test &ldquo;What-If&rdquo; priorities—rankings update live.
+          <p className="mt-1 text-sm text-slate-600 dark:text-stone-300">
+            Move the sliders below to see how your priorities change the rankings in real time.
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="Education stage"
-          className="inline-flex rounded-xl border border-surface-border bg-white p-1 shadow-sm"
+          className="inline-flex rounded-xl border border-surface-border bg-white p-1 shadow-sm dark:border-surface-darkBorder dark:bg-surface-darkCard"
         >
           {STAGES.map((s) => {
             const active = stage === s.id;
@@ -150,14 +149,16 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setStage(s.id)}
                 className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active ? "text-brand-700" : "text-slate-600 hover:text-slate-900"
+                  active
+                    ? "text-brand-700 dark:text-orange-200"
+                    : "text-slate-600 hover:text-slate-900 dark:text-stone-400 dark:hover:text-white"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="dashboard-stage-pill"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 -z-0 rounded-lg bg-brand-50 ring-1 ring-brand-100"
+                    className="absolute inset-0 -z-0 rounded-lg bg-brand-50 ring-1 ring-brand-100 dark:bg-brand-900/40 dark:ring-brand-700/40"
                   />
                 )}
                 <span className="relative z-10">{s.label}</span>
@@ -170,11 +171,11 @@ export default function DashboardPage() {
       {/* Live What-If Priority Sliders */}
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#16181d]">
-            <Sliders className="h-4 w-4 text-brand-600" strokeWidth={1.75} />
-            <span>What-If Priority Weights</span>
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#16181d] dark:text-[#f5f4ec]">
+            <Sliders className="h-4 w-4 text-brand-600 dark:text-orange-400" strokeWidth={1.75} />
+            <span>Adjust what matters most to you</span>
             {recomputing && (
-              <span className="text-xs font-normal text-brand-600">
+              <span className="text-xs font-normal text-brand-600 dark:text-orange-400">
                 Updating rankings…
               </span>
             )}
@@ -188,28 +189,28 @@ export default function DashboardPage() {
             }}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset defaults
+            Reset to balanced
           </Button>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-3">
           {[
             {
               key: "interest_weight" as const,
-              label: "Interest Fit",
-              hint: "What excites you",
+              label: "What You Enjoy (Interest)",
+              hint: "Curiosity and daily topics",
               value: weights.interest_weight,
             },
             {
               key: "efficacy_weight" as const,
-              label: "Confidence (Self-Efficacy)",
-              hint: "What feels achievable",
+              label: "How Ready You Feel (Confidence)",
+              hint: "Current comfort with the subjects",
               value: weights.efficacy_weight,
             },
             {
               key: "values_weight" as const,
-              label: "Values Alignment",
-              hint: "Stability, income, autonomy",
+              label: "Life Goals (Values)",
+              hint: "Stability, pay, and freedom",
               value: weights.values_weight,
             },
           ].map((slider) => {
@@ -218,12 +219,14 @@ export default function DashboardPage() {
               <div key={slider.key} className="space-y-1.5">
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <div className="text-xs font-semibold text-slate-800">
+                    <div className="text-xs font-semibold text-slate-800 dark:text-stone-200">
                       {slider.label}
                     </div>
-                    <div className="text-[11px] text-slate-500">{slider.hint}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-stone-400">
+                      {slider.hint}
+                    </div>
                   </div>
-                  <span className="tabular-nums text-sm font-bold text-brand-700">
+                  <span className="tabular-nums text-sm font-bold text-brand-700 dark:text-orange-300">
                     {normalizedPct}%
                   </span>
                 </div>
@@ -246,17 +249,26 @@ export default function DashboardPage() {
       </Card>
 
       {error && (
-        <Card className="border-amber-200 bg-amber-50 text-sm text-amber-900">
-          {error} — make sure the FastAPI backend is running on port 8000.
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-amber-200 bg-amber-50 text-sm text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
+          <span>
+            {error} Check that the backend API is running on port 8000, then retry.
+          </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void fetchRecommendations(stage, weights, true)}
+          >
+            Retry
+          </Button>
         </Card>
       )}
 
-      {/* Ranked XAI Recommendations + Socratic Guided Advisor */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+      {/* Ranked Recommendations + Guided Reflection */}
+      <div className="grid gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-8">
           {loading ? (
-            <Card className="p-8 text-center text-sm text-slate-600" role="status">
-              Computing explainable recommendations…
+            <Card className="p-8 text-center text-sm text-slate-600 dark:text-stone-300" role="status">
+              Calculating your personalized rankings…
             </Card>
           ) : (
             items.map((item, idx) => {
@@ -271,44 +283,44 @@ export default function DashboardPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="tabular-nums text-xs font-bold text-slate-400">
+                          <span className="tabular-nums text-xs font-bold text-slate-400 dark:text-stone-500">
                             #{idx + 1}
                           </span>
                           <Badge tone={idx === 0 ? "emerald" : "indigo"}>
                             {item.option.category}
                           </Badge>
                         </div>
-                        <h2 className="font-display text-xl font-semibold text-[#16181d]">
+                        <h2 className="font-display text-xl font-semibold text-[#16181d] dark:text-[#f5f4ec]">
                           {item.option.title}
                         </h2>
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <div className="tabular-nums font-display text-3xl font-semibold text-brand-600">
+                        <div className="tabular-nums font-display text-3xl font-semibold text-brand-600 dark:text-orange-400">
                           {item.overall_score}%
                         </div>
-                        <div className="text-[11px] font-medium text-slate-500">
+                        <div className="text-[11px] font-medium text-slate-500 dark:text-stone-400">
                           Overall Fit
                         </div>
                       </div>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-slate-600">
+                    <p className="text-sm leading-relaxed text-slate-600 dark:text-stone-300">
                       {item.explanation_summary}
                     </p>
 
                     {item.confidence_gap_flag && (
-                      <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                      <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-200">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                         <span>
-                          <strong>Confidence Gap Detected:</strong> High interest, lower current
-                          confidence. Try the 30-min micro-experiment below before ruling it out.
+                          <strong>Great interest, lower confidence right now:</strong> Don&apos;t
+                          rule this out yet—try the 30-min starter task below first.
                         </span>
                       </div>
                     )}
 
-                    {/* Visual XAI Factor Bars */}
-                    <div className="grid gap-3 rounded-xl bg-surface-muted p-3.5 sm:grid-cols-3">
+                    {/* XAI Factor Bars */}
+                    <div className="grid gap-3 rounded-xl bg-surface-muted p-4 dark:bg-surface-darkMuted sm:grid-cols-3">
                       {[
                         {
                           label: "Interest",
@@ -323,17 +335,19 @@ export default function DashboardPage() {
                         {
                           label: "Values",
                           val: item.xai_breakdown.values_alignment,
-                          bar: "bg-slate-800",
+                          bar: "bg-slate-800 dark:bg-stone-300",
                         },
                       ].map((metric) => (
                         <div key={metric.label} className="space-y-1">
                           <div className="flex justify-between text-xs">
-                            <span className="text-slate-600">{metric.label}</span>
-                            <span className="tabular-nums font-semibold text-slate-900">
+                            <span className="text-slate-600 dark:text-stone-300">
+                              {metric.label}
+                            </span>
+                            <span className="tabular-nums font-semibold text-slate-900 dark:text-[#f5f4ec]">
                               {metric.val}%
                             </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-white">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-white dark:bg-surface-darkCanvas">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${metric.bar}`}
                               style={{ width: `${metric.val}%` }}
@@ -351,17 +365,16 @@ export default function DashboardPage() {
                       ))}
                     </div>
 
-                    {/* Progressive Disclosure: Micro-Experiment + Actions */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-border pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-border pt-3 dark:border-surface-darkBorder">
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedSlug(isExpanded ? null : item.option.slug)
                         }
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-brand-700"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-brand-700 dark:text-stone-300 dark:hover:text-orange-300"
                       >
-                        <FlaskConical className="h-3.5 w-3.5 text-brand-600" />
-                        30-min Try-It: {item.option.micro_experiment.title}
+                        <FlaskConical className="h-3.5 w-3.5 text-brand-600 dark:text-orange-400" />
+                        Try for 30 mins: {item.option.micro_experiment.title}
                         <ChevronDown
                           className={`h-3.5 w-3.5 transition-transform duration-200 ${
                             isExpanded ? "rotate-180" : ""
@@ -372,9 +385,9 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-2">
                         <Link
                           href="/roadmap"
-                          className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                          className="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-stone-400 dark:hover:text-white"
                         >
-                          View Roadmap
+                          See Skill Roadmap
                         </Link>
                         <Button
                           variant="secondary"
@@ -393,19 +406,21 @@ export default function DashboardPage() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           transition={{ duration: 0.18 }}
-                          className="space-y-2 rounded-xl border border-surface-border bg-surface-canvas p-4 text-xs text-slate-700"
+                          className="space-y-2 rounded-xl border border-surface-border bg-surface-canvas p-4 text-xs text-slate-700 dark:border-surface-darkBorder dark:bg-surface-darkMuted dark:text-stone-300"
                         >
                           <p>
-                            <strong>Try-It Task ({item.option.micro_experiment.duration_minutes} min):</strong>{" "}
+                            <strong>
+                              Starter Task ({item.option.micro_experiment.duration_minutes} min):
+                            </strong>{" "}
                             {item.option.micro_experiment.instructions}
                           </p>
-                          <p className="text-slate-600">
-                            <strong>Self-Reflection:</strong>{" "}
+                          <p className="text-slate-600 dark:text-stone-400">
+                            <strong>Ask yourself after:</strong>{" "}
                             {item.option.micro_experiment.reflection_question}
                           </p>
                           {item.option.backup_paths.length > 0 && (
-                            <p className="text-slate-600">
-                              <strong>Adjacent Backup Paths:</strong>{" "}
+                            <p className="text-slate-600 dark:text-stone-400">
+                              <strong>Backup / Pivot Paths:</strong>{" "}
                               {item.option.backup_paths.join(" · ")}
                             </p>
                           )}
@@ -419,19 +434,19 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Guided Socratic Reflection Advisor */}
+        {/* Guided Reflection Advisor */}
         <div className="lg:col-span-4">
           <Card className="sticky top-20 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-orange-300">
                 <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-[#16181d]">
-                  Guided Reflection Advisor
+                <h2 className="text-sm font-semibold text-[#16181d] dark:text-[#f5f4ec]">
+                  Talk Through Your Doubts
                 </h2>
-                <p className="text-[11px] text-slate-500">
-                  Socratic coaching grounded in SCCT
+                <p className="text-[11px] text-slate-500 dark:text-stone-400">
+                  Guided questions to help you decide clearly
                 </p>
               </div>
             </div>
@@ -442,7 +457,7 @@ export default function DashboardPage() {
                   key={q}
                   type="button"
                   onClick={() => setQuestion(q)}
-                  className="rounded-lg border border-surface-border bg-surface-canvas px-2.5 py-1 text-left text-[11px] text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50"
+                  className="rounded-lg border border-surface-border bg-surface-canvas px-2.5 py-1 text-left text-[11px] text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50 dark:border-surface-darkBorder dark:bg-surface-darkMuted dark:text-stone-300 dark:hover:border-orange-400"
                 >
                   {q}
                 </button>
@@ -454,7 +469,7 @@ export default function DashboardPage() {
                 aria-label="Option to reflect on"
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="w-full rounded-xl border border-surface-border bg-white px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none"
+                className="w-full rounded-xl border border-surface-border bg-white px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none dark:border-surface-darkBorder dark:bg-surface-darkMuted dark:text-[#f5f4ec]"
               >
                 {items.map((i) => (
                   <option key={i.option.slug} value={i.option.slug}>
@@ -467,13 +482,13 @@ export default function DashboardPage() {
                 rows={3}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Ask a doubt or test a trade-off..."
-                className="w-full rounded-xl border border-surface-border bg-surface-canvas p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
+                placeholder="Write a worry or trade-off you're weighing..."
+                className="w-full rounded-xl border border-surface-border bg-surface-canvas p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none dark:border-surface-darkBorder dark:bg-surface-darkMuted dark:text-[#f5f4ec] dark:placeholder:text-stone-500"
               />
 
               <Button type="submit" disabled={reflecting} className="w-full">
                 <Sparkles className="h-4 w-4" />
-                {reflecting ? "Thinking…" : "Reflect with Advisor"}
+                {reflecting ? "Thinking…" : "Get Guided Reflection"}
               </Button>
             </form>
 
@@ -483,19 +498,19 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="space-y-2.5 rounded-xl border border-teal-100 bg-teal-50/70 p-4 text-xs text-slate-800"
+                  className="space-y-2.5 rounded-xl border border-teal-100 bg-teal-50/70 p-4 text-xs text-slate-800 dark:border-teal-800/40 dark:bg-teal-800/20 dark:text-stone-200"
                 >
                   <p className="leading-relaxed">{advisorReply.advisor_reply}</p>
-                  <div className="font-semibold text-teal-800">
+                  <div className="font-semibold text-teal-800 dark:text-teal-300">
                     Questions to ask yourself:
                   </div>
-                  <ul className="list-disc space-y-1 pl-4 text-slate-700">
+                  <ul className="list-disc space-y-1 pl-4 text-slate-700 dark:text-stone-300">
                     {advisorReply.guiding_questions.map((q) => (
                       <li key={q}>{q}</li>
                     ))}
                   </ul>
-                  <div className="rounded-lg bg-white p-2.5 font-medium text-teal-800 shadow-sm">
-                    Next Micro-Step: {advisorReply.suggested_micro_step}
+                  <div className="rounded-lg bg-white p-2.5 font-medium text-teal-800 shadow-sm dark:bg-surface-darkCard dark:text-teal-200">
+                    Next Step: {advisorReply.suggested_micro_step}
                   </div>
                 </motion.div>
               )}

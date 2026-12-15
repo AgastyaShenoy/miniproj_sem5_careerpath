@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -30,15 +31,21 @@ const config: Config = {
         },
         surface: {
           DEFAULT: "#ffffff",
-          canvas: "#faf8f5",
-          muted: "#f4f1ea",
-          border: "#e6e1d6",
+          canvas: "#f5f4ec",
+          muted: "#eceae0",
+          border: "#dfdcd0",
+          darkCanvas: "#121310",
+          darkCard: "#1a1c17",
+          darkMuted: "#23261f",
+          darkBorder: "#2e3129",
         },
       },
       boxShadow: {
         card: "0 1px 2px 0 rgb(20 22 25 / 0.04), 0 0 0 1px rgb(20 22 25 / 0.06)",
         "card-hover":
-          "0 8px 24px -4px rgb(20 22 25 / 0.08), 0 0 0 1px rgb(20 22 25 / 0.1)",
+          "0 10px 28px -6px rgb(20 22 25 / 0.09), 0 0 0 1px rgb(20 22 25 / 0.1)",
+        "card-dark":
+          "0 1px 2px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(245 244 236 / 0.08)",
       },
     },
   },

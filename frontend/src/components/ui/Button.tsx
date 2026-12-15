@@ -17,11 +17,11 @@ export function Button({
     primary:
       "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98] disabled:opacity-50",
     secondary:
-      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50",
+      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-surface-darkBorder dark:bg-surface-darkCard dark:text-[#f5f4ec] dark:hover:bg-surface-darkMuted",
     outline:
-      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50",
+      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-surface-darkBorder dark:bg-surface-darkCard dark:text-[#f5f4ec] dark:hover:bg-surface-darkMuted",
     ghost:
-      "text-slate-600 hover:bg-surface-muted hover:text-slate-900 active:scale-[0.98]",
+      "text-slate-600 hover:bg-surface-muted hover:text-slate-900 active:scale-[0.98] dark:text-stone-300 dark:hover:bg-surface-darkMuted dark:hover:text-white",
   }[variant];
 
   const sizeStyles = {
@@ -32,7 +32,7 @@ export function Button({
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 ${sizeStyles} ${styles} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-darkCanvas ${sizeStyles} ${styles} ${className}`}
       {...props}
     >
       {children}
