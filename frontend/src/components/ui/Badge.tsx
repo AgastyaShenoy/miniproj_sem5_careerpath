@@ -8,18 +8,18 @@ interface BadgeProps {
 export function Badge({ children, tone = "slate" }: BadgeProps) {
   const styles = {
     indigo:
-      "bg-brand-50 text-brand-700 border-brand-100 dark:bg-brand-900/40 dark:text-orange-200 dark:border-brand-700/40",
+      "bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-600/20 dark:text-orange-300 dark:border-brand-500/30",
     emerald:
-      "bg-teal-50 text-teal-800 border-teal-100 dark:bg-teal-800/30 dark:text-teal-200 dark:border-teal-700/40",
+      "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-600/20 dark:text-teal-300 dark:border-teal-500/30",
     amber:
-      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/40",
+      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
     slate:
-      "bg-surface-muted text-slate-700 border-surface-border dark:bg-surface-darkMuted dark:text-stone-300 dark:border-surface-darkBorder",
+      "bg-black/5 text-slate-700 border-black/10 dark:bg-white/5 dark:text-zinc-300 dark:border-white/15",
   }[tone];
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${styles}`}
+      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${styles}`}
     >
       {children}
     </span>

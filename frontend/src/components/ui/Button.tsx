@@ -15,13 +15,13 @@ export function Button({
 }: ButtonProps) {
   const styles = {
     primary:
-      "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98] disabled:opacity-50",
+      "bg-brand-600 text-white shadow-sm hover:bg-brand-500 active:scale-[0.98] disabled:opacity-50",
     secondary:
-      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-surface-darkBorder dark:bg-surface-darkCard dark:text-[#f5f4ec] dark:hover:bg-surface-darkMuted",
+      "border border-black/15 bg-white text-slate-900 hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
     outline:
-      "border border-surface-border bg-white text-slate-800 shadow-sm hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-surface-darkBorder dark:bg-surface-darkCard dark:text-[#f5f4ec] dark:hover:bg-surface-darkMuted",
+      "border border-black/15 bg-white text-slate-900 hover:bg-surface-muted active:scale-[0.98] disabled:opacity-50 dark:border-white/20 dark:bg-surface-darkMuted dark:text-zinc-100 dark:hover:bg-white/10",
     ghost:
-      "text-slate-600 hover:bg-surface-muted hover:text-slate-900 active:scale-[0.98] dark:text-stone-300 dark:hover:bg-surface-darkMuted dark:hover:text-white",
+      "text-slate-600 hover:bg-black/5 hover:text-slate-900 active:scale-[0.98] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100",
   }[variant];
 
   const sizeStyles = {
@@ -32,7 +32,7 @@ export function Button({
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-darkCanvas ${sizeStyles} ${styles} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 ${sizeStyles} ${styles} ${className}`}
       {...props}
     >
       {children}
