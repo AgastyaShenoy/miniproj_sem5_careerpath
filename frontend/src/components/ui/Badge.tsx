@@ -7,10 +7,10 @@ interface BadgeProps {
 
 export function Badge({ children, tone = "slate" }: BadgeProps) {
   const styles = {
-    indigo: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    emerald: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    amber: "bg-amber-50 text-amber-700 border-amber-200",
-    slate: "bg-slate-100 text-slate-700 border-slate-200",
+    indigo: "bg-brand-50 text-brand-700 border-brand-100",
+    emerald: "bg-teal-50 text-teal-800 border-teal-100",
+    amber: "bg-amber-50 text-amber-800 border-amber-200",
+    slate: "bg-surface-muted text-slate-700 border-surface-border",
   }[tone];
 
   return (

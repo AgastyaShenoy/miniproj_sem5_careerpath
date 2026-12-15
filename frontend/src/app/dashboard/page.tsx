@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Sparkles, Sliders, AlertTriangle, MessageCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ChevronDown,
+  FlaskConical,
+  MessageCircle,
+  RotateCcw,
+  Sliders,
+  Sparkles,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { api } from "@/lib/api";
 import type {
   AdvisorReflectionResponse,
@@ -13,16 +23,33 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
+const DEFAULT_WEIGHTS: XAIWeights = {
+  interest_weight: 0.45,
+  efficacy_weight: 0.3,
+  values_weight: 0.25,
+};
+
+const STAGES: { id: EducationStage; label: string }[] = [
+  { id: "class_10", label: "Class 10" },
+  { id: "class_11_12", label: "Class 11–12" },
+  { id: "college", label: "College / UG" },
+  { id: "graduate", label: "Graduate" },
+];
+
+const QUICK_QUESTIONS = [
+  "Am I choosing this for marks or real interest?",
+  "What if my math confidence is low right now?",
+  "What backup paths exist if I pivot later?",
+];
+
 export default function DashboardPage() {
   const [stage, setStage] = useState<EducationStage>("class_10");
-  const [weights, setWeights] = useState<XAIWeights>({
-    interest_weight: 0.45,
-    efficacy_weight: 0.3,
-    values_weight: 0.25,
-  });
+  const [weights, setWeights] = useState<XAIWeights>(DEFAULT_WEIGHTS);
   const [items, setItems] = useState<RecommendationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [recomputing, setRecomputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
 
   // Guided Reflection Advisor state
   const [selectedSlug, setSelectedSlug] = useState<string>("");
@@ -30,29 +57,47 @@ export default function DashboardPage() {
   const [advisorReply, setAdvisorReply] = useState<AdvisorReflectionResponse | null>(null);
   const [reflecting, setReflecting] = useState(false);
 
-  async function loadRecommendations(
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  async function fetchRecommendations(
     targetStage: EducationStage,
-    w: XAIWeights
+    w: XAIWeights,
+    isInitial = false
   ) {
-    setLoading(true);
+    if (isInitial) setLoading(true);
+    else setRecomputing(true);
     setError(null);
     try {
       const res = await api.getRecommendations({ stage: targetStage, weights: w });
       setItems(res.recommendations);
-      if (res.recommendations.length > 0 && !selectedSlug) {
-        setSelectedSlug(res.recommendations[0].option.slug);
+      if (res.recommendations.length > 0) {
+        setSelectedSlug((prev) =>
+          res.recommendations.some((r) => r.option.slug === prev)
+            ? prev
+            : res.recommendations[0].option.slug
+        );
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load recommendations");
     } finally {
       setLoading(false);
+      setRecomputing(false);
     }
   }
 
   useEffect(() => {
-    void loadRecommendations(stage, weights);
+    void fetchRecommendations(stage, weights, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
+
+  function handleWeightChange(key: keyof XAIWeights, value: number) {
+    const next = { ...weights, [key]: value };
+    setWeights(next);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      void fetchRecommendations(stage, next, false);
+    }, 160);
+  }
 
   async function handleReflect(e: React.FormEvent) {
     e.preventDefault();
@@ -71,108 +116,132 @@ export default function DashboardPage() {
     }
   }
 
+  const totalW =
+    weights.interest_weight + weights.efficacy_weight + weights.values_weight || 1;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6 pb-10">
+      {/* Page Header & Animated Stage Segmented Control */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Explainable Career & Stream Advisor
+          <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+            Interactive XAI Engine
+          </span>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-[#16181d]">
+            Career &amp; Stream Advisor
           </h1>
-          <p className="text-sm text-slate-600">
-            Adjust the SCCT priority sliders to test &ldquo;What-If&rdquo; trade-offs in real time.
+          <p className="mt-1 text-sm text-slate-600">
+            Drag the SCCT sliders to test &ldquo;What-If&rdquo; priorities—rankings update live.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="stage-select" className="text-xs font-medium text-slate-600">
-            Stage:
-          </label>
-          <select
-            id="stage-select"
-            value={stage}
-            onChange={(e) => {
-              setSelectedSlug("");
-              setStage(e.target.value as EducationStage);
-            }}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
-          >
-            <option value="class_10">Class 10</option>
-            <option value="class_11_12">Class 11–12</option>
-            <option value="college">College / UG</option>
-            <option value="graduate">Graduate</option>
-          </select>
+        <div
+          role="tablist"
+          aria-label="Education stage"
+          className="inline-flex rounded-xl border border-surface-border bg-white p-1 shadow-sm"
+        >
+          {STAGES.map((s) => {
+            const active = stage === s.id;
+            return (
+              <button
+                key={s.id}
+                role="tab"
+                aria-selected={active}
+                type="button"
+                onClick={() => setStage(s.id)}
+                className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active ? "text-brand-700" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="dashboard-stage-pill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 -z-0 rounded-lg bg-brand-50 ring-1 ring-brand-100"
+                  />
+                )}
+                <span className="relative z-10">{s.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Interactive XAI What-If Sliders */}
-      <Card>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <Sliders className="h-4 w-4 text-brand-600" />
+      {/* Live What-If Priority Sliders */}
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#16181d]">
+            <Sliders className="h-4 w-4 text-brand-600" strokeWidth={1.75} />
             <span>What-If Priority Weights</span>
+            {recomputing && (
+              <span className="text-xs font-normal text-brand-600">
+                Updating rankings…
+              </span>
+            )}
           </div>
           <Button
-            variant="secondary"
-            onClick={() => void loadRecommendations(stage, weights)}
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setWeights(DEFAULT_WEIGHTS);
+              void fetchRecommendations(stage, DEFAULT_WEIGHTS, false);
+            }}
           >
-            Recalculate Rankings
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset defaults
           </Button>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700">
-              <span>Interest Fit</span>
-              <span>{Math.round(weights.interest_weight * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={weights.interest_weight}
-              onChange={(e) =>
-                setWeights({ ...weights, interest_weight: Number(e.target.value) })
-              }
-              className="mt-1 w-full accent-brand-600"
-            />
-          </div>
-
-          <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700">
-              <span>Confidence (Self-Efficacy)</span>
-              <span>{Math.round(weights.efficacy_weight * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={weights.efficacy_weight}
-              onChange={(e) =>
-                setWeights({ ...weights, efficacy_weight: Number(e.target.value) })
-              }
-              className="mt-1 w-full accent-brand-600"
-            />
-          </div>
-
-          <div>
-            <div className="flex justify-between text-xs font-medium text-slate-700">
-              <span>Values Alignment</span>
-              <span>{Math.round(weights.values_weight * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={weights.values_weight}
-              onChange={(e) =>
-                setWeights({ ...weights, values_weight: Number(e.target.value) })
-              }
-              className="mt-1 w-full accent-brand-600"
-            />
-          </div>
+        <div className="grid gap-5 sm:grid-cols-3">
+          {[
+            {
+              key: "interest_weight" as const,
+              label: "Interest Fit",
+              hint: "What excites you",
+              value: weights.interest_weight,
+            },
+            {
+              key: "efficacy_weight" as const,
+              label: "Confidence (Self-Efficacy)",
+              hint: "What feels achievable",
+              value: weights.efficacy_weight,
+            },
+            {
+              key: "values_weight" as const,
+              label: "Values Alignment",
+              hint: "Stability, income, autonomy",
+              value: weights.values_weight,
+            },
+          ].map((slider) => {
+            const normalizedPct = Math.round((slider.value / totalW) * 100);
+            return (
+              <div key={slider.key} className="space-y-1.5">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800">
+                      {slider.label}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{slider.hint}</div>
+                  </div>
+                  <span className="tabular-nums text-sm font-bold text-brand-700">
+                    {normalizedPct}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  aria-label={slider.label}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={slider.value}
+                  onChange={(e) =>
+                    handleWeightChange(slider.key, Number(e.target.value))
+                  }
+                  className="cp-slider w-full"
+                />
+              </div>
+            );
+          })}
         </div>
       </Card>
 
@@ -182,101 +251,210 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      {/* Ranked XAI Recommendations */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      {/* Ranked XAI Recommendations + Socratic Guided Advisor */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
           {loading ? (
-            <Card>Loading explainable recommendations...</Card>
+            <Card className="p-8 text-center text-sm text-slate-600" role="status">
+              Computing explainable recommendations…
+            </Card>
           ) : (
-            items.map((item) => (
-              <Card key={item.option.id} className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <Badge tone="indigo">{item.option.category}</Badge>
-                    <h2 className="mt-1.5 text-lg font-semibold text-slate-900">
-                      {item.option.title}
-                    </h2>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-brand-600">
-                      {item.overall_score}%
+            items.map((item, idx) => {
+              const isExpanded = expandedSlug === item.option.slug;
+              return (
+                <motion.div
+                  key={item.option.id}
+                  layout
+                  transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                >
+                  <Card className="space-y-4 hover:shadow-card-hover">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="tabular-nums text-xs font-bold text-slate-400">
+                            #{idx + 1}
+                          </span>
+                          <Badge tone={idx === 0 ? "emerald" : "indigo"}>
+                            {item.option.category}
+                          </Badge>
+                        </div>
+                        <h2 className="font-display text-xl font-semibold text-[#16181d]">
+                          {item.option.title}
+                        </h2>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <div className="tabular-nums font-display text-3xl font-semibold text-brand-600">
+                          {item.overall_score}%
+                        </div>
+                        <div className="text-[11px] font-medium text-slate-500">
+                          Overall Fit
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-500">Overall Fit</div>
-                  </div>
-                </div>
 
-                <p className="text-sm text-slate-600">{item.explanation_summary}</p>
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {item.explanation_summary}
+                    </p>
 
-                {item.confidence_gap_flag && (
-                  <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>
-                      High interest, lower confidence right now — try the 30-min micro-experiment before ruling it out.
-                    </span>
-                  </div>
-                )}
+                    {item.confidence_gap_flag && (
+                      <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                        <span>
+                          <strong>Confidence Gap Detected:</strong> High interest, lower current
+                          confidence. Try the 30-min micro-experiment below before ruling it out.
+                        </span>
+                      </div>
+                    )}
 
-                <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-center text-xs">
-                  <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.xai_breakdown.interest_match}%
+                    {/* Visual XAI Factor Bars */}
+                    <div className="grid gap-3 rounded-xl bg-surface-muted p-3.5 sm:grid-cols-3">
+                      {[
+                        {
+                          label: "Interest",
+                          val: item.xai_breakdown.interest_match,
+                          bar: "bg-brand-600",
+                        },
+                        {
+                          label: "Confidence",
+                          val: item.xai_breakdown.efficacy_readiness,
+                          bar: "bg-teal-600",
+                        },
+                        {
+                          label: "Values",
+                          val: item.xai_breakdown.values_alignment,
+                          bar: "bg-slate-800",
+                        },
+                      ].map((metric) => (
+                        <div key={metric.label} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-600">{metric.label}</span>
+                            <span className="tabular-nums font-semibold text-slate-900">
+                              {metric.val}%
+                            </span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-white">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${metric.bar}`}
+                              style={{ width: `${metric.val}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="text-slate-500">Interest</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.xai_breakdown.efficacy_readiness}%
-                    </div>
-                    <div className="text-slate-500">Confidence</div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.xai_breakdown.values_alignment}%
-                    </div>
-                    <div className="text-slate-500">Values</div>
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {item.xai_breakdown.top_positive_drivers.map((driver) => (
-                    <Badge key={driver} tone="emerald">
-                      {driver}
-                    </Badge>
-                  ))}
-                </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.xai_breakdown.top_positive_drivers.map((driver) => (
+                        <Badge key={driver} tone="emerald">
+                          {driver}
+                        </Badge>
+                      ))}
+                    </div>
 
-                <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600">
-                  <span>
-                    <strong>30-min Try-It:</strong> {item.option.micro_experiment.title}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setSelectedSlug(item.option.slug)}
-                  >
-                    Ask Advisor
-                  </Button>
-                </div>
-              </Card>
-            ))
+                    {/* Progressive Disclosure: Micro-Experiment + Actions */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-border pt-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedSlug(isExpanded ? null : item.option.slug)
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-brand-700"
+                      >
+                        <FlaskConical className="h-3.5 w-3.5 text-brand-600" />
+                        30-min Try-It: {item.option.micro_experiment.title}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            isExpanded ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href="/roadmap"
+                          className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                        >
+                          View Roadmap
+                        </Link>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setSelectedSlug(item.option.slug)}
+                        >
+                          Ask Advisor
+                        </Button>
+                      </div>
+                    </div>
+
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.18 }}
+                          className="space-y-2 rounded-xl border border-surface-border bg-surface-canvas p-4 text-xs text-slate-700"
+                        >
+                          <p>
+                            <strong>Try-It Task ({item.option.micro_experiment.duration_minutes} min):</strong>{" "}
+                            {item.option.micro_experiment.instructions}
+                          </p>
+                          <p className="text-slate-600">
+                            <strong>Self-Reflection:</strong>{" "}
+                            {item.option.micro_experiment.reflection_question}
+                          </p>
+                          {item.option.backup_paths.length > 0 && (
+                            <p className="text-slate-600">
+                              <strong>Adjacent Backup Paths:</strong>{" "}
+                              {item.option.backup_paths.join(" · ")}
+                            </p>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </Card>
+                </motion.div>
+              );
+            })
           )}
         </div>
 
         {/* Guided Socratic Reflection Advisor */}
-        <div>
+        <div className="lg:col-span-4">
           <Card className="sticky top-20 space-y-4">
-            <div className="flex items-center gap-2 font-semibold text-slate-900">
-              <MessageCircle className="h-4 w-4 text-brand-600" />
-              <span>Guided Reflection Advisor</span>
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-[#16181d]">
+                  Guided Reflection Advisor
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Socratic coaching grounded in SCCT
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-600">
-              Unsure about a path? Ask a question and get Socratic reflection prompts grounded in SCCT.
-            </p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => setQuestion(q)}
+                  className="rounded-lg border border-surface-border bg-surface-canvas px-2.5 py-1 text-left text-[11px] text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
 
             <form onSubmit={handleReflect} className="space-y-3">
               <select
+                aria-label="Option to reflect on"
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-surface-border bg-white px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none"
               >
                 {items.map((i) => (
                   <option key={i.option.slug} value={i.option.slug}>
@@ -289,30 +467,39 @@ export default function DashboardPage() {
                 rows={3}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
-                placeholder="e.g., I like Science but I'm worried about JEE pressure..."
-                className="w-full rounded-lg border border-slate-200 p-2.5 text-sm focus:border-brand-500 focus:outline-none"
+                placeholder="Ask a doubt or test a trade-off..."
+                className="w-full rounded-xl border border-surface-border bg-surface-canvas p-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
               />
 
               <Button type="submit" disabled={reflecting} className="w-full">
                 <Sparkles className="h-4 w-4" />
-                {reflecting ? "Thinking..." : "Reflect with Advisor"}
+                {reflecting ? "Thinking…" : "Reflect with Advisor"}
               </Button>
             </form>
 
-            {advisorReply && (
-              <div className="space-y-2 rounded-lg border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-slate-800">
-                <p>{advisorReply.advisor_reply}</p>
-                <div className="font-semibold text-indigo-900">Questions to ask yourself:</div>
-                <ul className="list-disc space-y-1 pl-4">
-                  {advisorReply.guiding_questions.map((q) => (
-                    <li key={q}>{q}</li>
-                  ))}
-                </ul>
-                <div className="rounded bg-white p-2 font-medium text-indigo-800">
-                  Next Micro-Step: {advisorReply.suggested_micro_step}
-                </div>
-              </div>
-            )}
+            <AnimatePresence>
+              {advisorReply && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-2.5 rounded-xl border border-teal-100 bg-teal-50/70 p-4 text-xs text-slate-800"
+                >
+                  <p className="leading-relaxed">{advisorReply.advisor_reply}</p>
+                  <div className="font-semibold text-teal-800">
+                    Questions to ask yourself:
+                  </div>
+                  <ul className="list-disc space-y-1 pl-4 text-slate-700">
+                    {advisorReply.guiding_questions.map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
+                  <div className="rounded-lg bg-white p-2.5 font-medium text-teal-800 shadow-sm">
+                    Next Micro-Step: {advisorReply.suggested_micro_step}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </Card>
         </div>
       </div>
