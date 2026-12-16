@@ -1,4 +1,4 @@
-import { getAuthToken } from "@/lib/api";
+import { API_BASE, getAuthToken } from "@/lib/api";
 
 import type {
   CheckInRequest,
@@ -6,10 +6,6 @@ import type {
   DagRoadmapResponse,
   RoleSummary,
 } from "./types";
-
-// Same value as lib/api.ts, which does not export it.
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export function hasAuthToken(): boolean {
   return Boolean(getAuthToken());

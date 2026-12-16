@@ -1,13 +1,10 @@
-import { api, getAuthToken } from "@/lib/api";
+import { API_BASE, api, getAuthToken } from "@/lib/api";
 import type {
   CASVECompareItem,
   CareerOption,
   EducationStage,
   SavedOption,
 } from "@/lib/types";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export type StageFilter = EducationStage | "all";
 

@@ -1,13 +1,10 @@
-import { getAuthToken } from "@/lib/api";
+import { API_BASE, getAuthToken } from "@/lib/api";
 import type {
   EducationStage,
   ReflectionPrompt,
   StudentConstraints,
   StudentProfile,
 } from "@/lib/types";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export interface AssessmentSubmissionPayload {
   education_stage: EducationStage;

@@ -12,8 +12,11 @@ import type {
   XAIWeights,
 } from "./types";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (typeof window !== "undefined" && window.location.port !== "3000"
+    ? "/api/v1"
+    : "http://localhost:8000/api/v1");
 
 const TOKEN_KEY = "careerpath_token";
 
