@@ -96,7 +96,7 @@ function Details({
             href={node.primary_resource.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-indigo-600 underline dark:text-indigo-400"
+            className="text-sm text-brand-600 underline dark:text-orange-400"
           >
             {node.primary_resource.title}
           </a>
@@ -133,8 +133,8 @@ function Details({
                 onClick={() => checkIn(completed, i + 1)}
                 className={`!h-auto flex-col !px-1 !py-2 text-xs ${
                   confidence === i + 1
-                    ? "!bg-indigo-600 !text-white"
-                    : "border !border-slate-300 !bg-transparent !text-inherit"
+                    ? "border-brand-600 bg-brand-600 text-white hover:bg-brand-500"
+                    : "border border-black/20 bg-transparent text-slate-800 hover:bg-surface-muted dark:border-white/20 dark:text-zinc-200 dark:hover:bg-white/10"
                 }`}
               >
                 <span className="text-base font-semibold">{i + 1}</span>
@@ -156,7 +156,7 @@ function Details({
         </fieldset>
 
         {!isAuthenticated && (
-          <p role="status" className="rounded-md bg-sky-100 p-3 text-sm text-sky-900">
+          <p role="status" className="rounded-md border border-black/10 bg-surface-muted p-3 text-sm text-slate-800 dark:border-white/10 dark:bg-surface-darkMuted dark:text-zinc-200">
             You can try the check-in, but this is only a preview. Sign in to save your progress.
           </p>
         )}

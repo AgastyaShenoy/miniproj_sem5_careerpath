@@ -59,7 +59,7 @@ function MilestoneCard({ data }: NodeProps<MilestoneNode>) {
           onSelect(milestone.id);
         }
       }}
-      className="w-[240px] cursor-pointer rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+      className="w-[240px] cursor-pointer rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
     >
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Card

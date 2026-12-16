@@ -102,6 +102,9 @@ html.dark .react-flow {
 :where(html.dark) .bg-brand-100 {
   background-color: rgba(224, 90, 36, 0.2);
 }
+:where(html.dark) .bg-sky-100 {
+  background-color: rgba(56, 189, 248, 0.14);
+}
 
 /* Borders */
 :where(html.dark) .border-slate-100 {
@@ -110,11 +113,13 @@ html.dark .react-flow {
 :where(html.dark) .border-slate-200 {
   border-color: rgba(255, 255, 255, 0.12);
 }
-:where(html.dark) .border-slate-300 {
-  border-color: rgba(255, 255, 255, 0.16);
+:where(html.dark) .border-slate-300,
+:where(html.dark) .hover\:border-slate-300:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
-:where(html.dark) .border-amber-200 {
-  border-color: rgba(245, 158, 11, 0.32);
+:where(html.dark) .border-amber-200,
+:where(html.dark) .border-amber-400 {
+  border-color: rgba(245, 158, 11, 0.42);
 }
 :where(html.dark) .border-emerald-200,
 :where(html.dark) .border-teal-200 {
@@ -171,11 +176,15 @@ html.dark .react-flow {
 :where(html.dark) .text-brand-900 {
   color: #fdba74;
 }
+:where(html.dark) .text-sky-900 {
+  color: #bae6fd;
+}
 
 /* Interactive hover / focus states */
 :where(html.dark) .hover\:bg-white:hover,
 :where(html.dark) .hover\:bg-white\/80:hover,
 :where(html.dark) .hover\:bg-slate-50:hover,
+:where(html.dark) .hover\:bg-slate-100:hover,
 :where(html.dark) .hover\:bg-slate-200\/70:hover,
 :where(html.dark) .focus\:bg-white:focus {
   background-color: #222428;
