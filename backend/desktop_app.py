@@ -35,6 +35,16 @@ def _find_port(preferred: int = 8000) -> int:
 
 def main() -> None:
     data_dir = _get_data_dir()
+
+    # PyInstaller --windowed sets sys.stdout / sys.stderr to None, which crashes
+    # uvicorn's DefaultFormatter (sys.stderr.isatty()). Redirect to a log file.
+    if sys.stdout is None or sys.stderr is None:
+        log_file = open(data_dir / "careerpath.log", "a", encoding="utf-8", buffering=1)
+        if sys.stdout is None:
+            sys.stdout = log_file
+        if sys.stderr is None:
+            sys.stderr = log_file
+
     db_path = data_dir / "careerpath.db"
     os.environ.setdefault("DATABASE_URL", f"sqlite:///{db_path.as_posix()}")
 
@@ -52,7 +62,13 @@ def main() -> None:
     port = _find_port(8000)
     url = f"http://127.0.0.1:{port}"
 
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
+    config = uvicorn.Config(
+        app,
+        host="127.0.0.1",
+        port=port,
+        log_level="warning",
+        log_config=None,
+    )
     server = uvicorn.Server(config)
 
     thread = threading.Thread(target=server.run, daemon=True)
